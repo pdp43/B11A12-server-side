@@ -49,6 +49,19 @@ async function run() {
       const result = await commentsCollection.find().toArray();
       res.send(result);
     })
+    app.post('/comments', async (req, res) => {
+  const comment = req.body; // expects: { postId, email, text, createdAt }
+  const exists = await commentsCollection.findOne({
+    postId: comment.postId,
+    email: comment.email,
+    text: comment.text,
+  });
+  if (exists) return res.status(409).send({ message: "Duplicate comment" });
+
+  const result = await commentsCollection.insertOne(comment);
+  res.send(result);
+});
+
 
 
     //tags //******************************************************************************************************** */
