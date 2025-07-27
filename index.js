@@ -49,6 +49,14 @@ async function run() {
       const result = await commentsCollection.find().toArray();
       res.send(result);
     })
+
+    app.get('/comments/:postId', async (req, res) => {
+  const postId = req.params.postId;
+  const comments = await commentsCollection.find({ postId }).toArray();
+  res.send(comments);
+});
+
+
     app.post('/comments', async (req, res) => {
   const comment = req.body; // expects: { postId, email, text, createdAt }
   const exists = await commentsCollection.findOne({
