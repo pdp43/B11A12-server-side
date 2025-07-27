@@ -45,60 +45,89 @@ async function run() {
 
     //comment//***************************************************************** */
 
-       app.get('/comments', async (req, res) => {
+    app.get('/comments', async (req, res) => {
       const result = await commentsCollection.find().toArray();
       res.send(result);
     })
 
     app.get('/comments/:postId', async (req, res) => {
-  const postId = req.params.postId;
-  const comments = await commentsCollection.find({ postId }).toArray();
-  res.send(comments);
-});
+      const postId = req.params.postId;
+      const comments = await commentsCollection.find({ postId }).toArray();
+      res.send(comments);
+    });
 
 
     app.post('/comments', async (req, res) => {
-  const comment = req.body; // expects: { postId, email, text, createdAt }
-  const exists = await commentsCollection.findOne({
-    postId: comment.postId,
-    email: comment.email,
-    text: comment.text,
-  });
-  if (exists) return res.status(409).send({ message: "Duplicate comment" });
+      const comment = req.body; // expects: { postId, email, text, createdAt }
+      const exists = await commentsCollection.findOne({
+        postId: comment.postId,
+        email: comment.email,
+        text: comment.text,
+      });
+      if (exists) return res.status(409).send({ message: "Duplicate comment" });
 
-  const result = await commentsCollection.insertOne(comment);
-  res.send(result);
+      const result = await commentsCollection.insertOne(comment);
+      res.send(result);
+    });
+
+
+
+app.put("/comments/reported/:id", async (req, res) => {
+  const commentId = req.params.id;
+  const { reported } = req.body;
+
+  if (reported === undefined) {
+    return res.status(400).json({ error: "Missing 'reported' value in request body" });
+  }
+
+  try {
+    const result = await commentsCollection.updateOne(
+      { _id: new ObjectId(commentId) },
+      { $set: { reported } }
+    );
+
+    if (result.matchedCount === 0) {
+      return res.status(404).json({ error: "Comment not found" });
+    }
+
+    res.json({ success: true, message: "Comment marked as reported" });
+  } catch (error) {
+    console.error("Error reporting comment:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
 });
+
+
 
 
 
     //tags //******************************************************************************************************** */
 
 
-      app.get('/tags', async (req, res) => {
+    app.get('/tags', async (req, res) => {
       const result = await tagsCollection.find().toArray();
       res.send(result);
     })
 
-app.post('/tags', async (req, res) => {
-  try {
-    const { name } = req.body;
+    app.post('/tags', async (req, res) => {
+      try {
+        const { name } = req.body;
 
-    // Check if the tag already exists (case-insensitive)
-    const existingTag = await tagsCollection.findOne({ name: { $regex: `^${name}$`, $options: "i" } });
+        // Check if the tag already exists (case-insensitive)
+        const existingTag = await tagsCollection.findOne({ name: { $regex: `^${name}$`, $options: "i" } });
 
-    if (existingTag) {
-      return res.status(409).json({ message: "Tag already exists" }); // 409 Conflict
-    }
+        if (existingTag) {
+          return res.status(409).json({ message: "Tag already exists" }); // 409 Conflict
+        }
 
-    const result = await tagsCollection.insertOne({ name });
-    res.status(201).json({ message: "Tag added successfully", result });
+        const result = await tagsCollection.insertOne({ name });
+        res.status(201).json({ message: "Tag added successfully", result });
 
-  } catch (error) {
-    console.error("Error posting tag:", error);
-    res.status(500).json({ message: "Internal server error" });
-  }
-});
+      } catch (error) {
+        console.error("Error posting tag:", error);
+        res.status(500).json({ message: "Internal server error" });
+      }
+    });
 
 
     // app.get('/search', async (req, res) => {
@@ -136,174 +165,174 @@ app.post('/tags', async (req, res) => {
     //posts//**************************************************************************************************************** */
 
 
-//     app.get('/posts', async (req, res) => {
-//   try {
-//     const sortBy = req.query.sort || 'time'; // 'popularity' or 'time'
-//     const page = parseInt(req.query.page) || 1;
-//     const limit = 5;
-//     const skip = (page - 1) * limit;
+    //     app.get('/posts', async (req, res) => {
+    //   try {
+    //     const sortBy = req.query.sort || 'time'; // 'popularity' or 'time'
+    //     const page = parseInt(req.query.page) || 1;
+    //     const limit = 5;
+    //     const skip = (page - 1) * limit;
 
-//     let pipeline = [];
+    //     let pipeline = [];
 
-//     // Optional: Add commentsCount from comments collection
-//     pipeline.push({
-//       $lookup: {
-//         from: 'comments',
-//         localField: '_id',
-//         foreignField: 'postId',
-//         as: 'comments'
-//       }
-//     });
+    //     // Optional: Add commentsCount from comments collection
+    //     pipeline.push({
+    //       $lookup: {
+    //         from: 'comments',
+    //         localField: '_id',
+    //         foreignField: 'postId',
+    //         as: 'comments'
+    //       }
+    //     });
 
-//     pipeline.push({
-//       $addFields: {
-//         voteDifference: { $subtract: ["$upVote", "$downVote"] },
-//         commentsCount: { $size: "$comments" }
-//       }
-//     });
+    //     pipeline.push({
+    //       $addFields: {
+    //         voteDifference: { $subtract: ["$upVote", "$downVote"] },
+    //         commentsCount: { $size: "$comments" }
+    //       }
+    //     });
 
-//     // Sort by vote or createdAt
-//     if (sortBy === 'popularity') {
-//       pipeline.push({ $sort: { voteDifference: -1 } });
-//     } else {
-//       pipeline.push({ $sort: { createdAt: -1 } });
-//     }
+    //     // Sort by vote or createdAt
+    //     if (sortBy === 'popularity') {
+    //       pipeline.push({ $sort: { voteDifference: -1 } });
+    //     } else {
+    //       pipeline.push({ $sort: { createdAt: -1 } });
+    //     }
 
-//     // Pagination
-//     pipeline.push({ $skip: skip });
-//     pipeline.push({ $limit: limit });
+    //     // Pagination
+    //     pipeline.push({ $skip: skip });
+    //     pipeline.push({ $limit: limit });
 
-//     const posts = await db.collection("posts").aggregate(pipeline).toArray();
-//     res.send(posts);
+    //     const posts = await db.collection("posts").aggregate(pipeline).toArray();
+    //     res.send(posts);
 
-//   } catch (err) {
-//     console.error(err);
-//     res.status(500).send({ error: "Failed to fetch posts" });
-//   }
-// });
+    //   } catch (err) {
+    //     console.error(err);
+    //     res.status(500).send({ error: "Failed to fetch posts" });
+    //   }
+    // });
 
 
-// payment//*********************************************************************************************************************** */
+    // payment//*********************************************************************************************************************** */
 
-app.post("/create-payment-intent", async (req, res) => {
+    app.post("/create-payment-intent", async (req, res) => {
 
-  const { amount, currency } = req.body;
+      const { amount, currency } = req.body;
 
-  if (!amount || !currency) {
-    return res.status(400).json({ error: "Amount and currency are required" });
-  }
+      if (!amount || !currency) {
+        return res.status(400).json({ error: "Amount and currency are required" });
+      }
 
-  try {
-    const paymentIntent = await stripe.paymentIntents.create({
-      amount,
-      currency,
-      payment_method_types: ["card"],
+      try {
+        const paymentIntent = await stripe.paymentIntents.create({
+          amount,
+          currency,
+          payment_method_types: ["card"],
+        });
+
+        res.send({ clientSecret: paymentIntent.client_secret });
+      } catch (error) {
+        console.error("❌ Stripe error:", error);
+        res.status(500).json({ error: "Failed to create payment intent" });
+      }
     });
-
-    res.send({ clientSecret: paymentIntent.client_secret });
-  } catch (error) {
-    console.error("❌ Stripe error:", error);
-    res.status(500).json({ error: "Failed to create payment intent" });
-  }
-});
 
 
 
 
     //annoucements//************************************************************************************************************** */
 
-        app.post('/announce', async (req, res) => {
+    app.post('/announce', async (req, res) => {
       const post = req.body;
-      const result =await annoucementsCollection.insertOne(post)
+      const result = await annoucementsCollection.insertOne(post)
       res.send(result)
     })
-        app.get('/announce', async (req, res) => {
+    app.get('/announce', async (req, res) => {
       const result = await annoucementsCollection.find().toArray();
       res.send(result);
     })
 
-//     const announcementsCollection = db.collection("announcements");
+    //     const announcementsCollection = db.collection("announcements");
 
-// // Get all announcements
-// app.get('/announcements', async (req, res) => {
-//   const announcements = await announcementsCollection
-//     .find({})
-//     .sort({ createdAt: -1 }) // newest first
-//     .toArray();
-//   res.send(announcements);
-// });
+    // // Get all announcements
+    // app.get('/announcements', async (req, res) => {
+    //   const announcements = await announcementsCollection
+    //     .find({})
+    //     .sort({ createdAt: -1 }) // newest first
+    //     .toArray();
+    //   res.send(announcements);
+    // });
 
-// // Get announcement count
-// app.get('/announcement-count', async (req, res) => {
-//   const count = await announcementsCollection.countDocuments();
-//   res.send({ count });
-// });
+    // // Get announcement count
+    // app.get('/announcement-count', async (req, res) => {
+    //   const count = await announcementsCollection.countDocuments();
+    //   res.send({ count });
+    // });
 
-// // Add a new announcement (you can add admin check logic later)
-// app.post('/announcements', async (req, res) => {
-//   const { title, description, author } = req.body;
+    // // Add a new announcement (you can add admin check logic later)
+    // app.post('/announcements', async (req, res) => {
+    //   const { title, description, author } = req.body;
 
-//   if (!title || !description) {
-//     return res.status(400).json({ error: "Title and description required" });
-//   }
+    //   if (!title || !description) {
+    //     return res.status(400).json({ error: "Title and description required" });
+    //   }
 
-//   const newAnnouncement = {
-//     title,
-//     description,
-//     author: author || "Admin",
-//     createdAt: new Date(),
-//   };
+    //   const newAnnouncement = {
+    //     title,
+    //     description,
+    //     author: author || "Admin",
+    //     createdAt: new Date(),
+    //   };
 
-//   const result = await announcementsCollection.insertOne(newAnnouncement);
-//   res.send(result);
-// });
+    //   const result = await announcementsCollection.insertOne(newAnnouncement);
+    //   res.send(result);
+    // });
 
 
-//posts//*************************************************************************** */
+    //posts//*************************************************************************** */
 
     app.post('/posts', async (req, res) => {
       const post = req.body;
-      const result =await postsCollection.insertOne(post)
+      const result = await postsCollection.insertOne(post)
       res.send(result)
     })
-        app.get('/posts', async (req, res) => {
+    app.get('/posts', async (req, res) => {
       const result = await postsCollection.find().toArray();
       res.send(result);
     })
 
     app.get('/posts/mypost', async (req, res) => {
-  try {
-    const email = req.query.email;
-    const query = email ? { email } : {};
-    const result = await postsCollection
-      .find(query)
-      .sort({ createdAt: -1 }) // Sort newest first
-      .limit(3)
-      .toArray();
+      try {
+        const email = req.query.email;
+        const query = email ? { email } : {};
+        const result = await postsCollection
+          .find(query)
+          .sort({ createdAt: -1 }) // Sort newest first
+          .limit(3)
+          .toArray();
 
-    res.send(result);
-  } catch (error) {
-    console.error(error);
-    res.status(500).send({ error: 'Something went wrong' });
-  }
-});
+        res.send(result);
+      } catch (error) {
+        console.error(error);
+        res.status(500).send({ error: 'Something went wrong' });
+      }
+    });
 
-app.get('/posts/:id', async (req, res) => {
-  const id = req.params.id;
-  try {
-    const post = await postsCollection.findOne({ _id: new ObjectId(id) });
-    if (!post) {
-      return res.status(404).send({ message: "Post not found" });
-    }
-    res.send(post);
-  } catch (err) {
-    res.status(500).send({ error: "Invalid ID or Server Error" });
-  }
-});
+    app.get('/posts/:id', async (req, res) => {
+      const id = req.params.id;
+      try {
+        const post = await postsCollection.findOne({ _id: new ObjectId(id) });
+        if (!post) {
+          return res.status(404).send({ message: "Post not found" });
+        }
+        res.send(post);
+      } catch (err) {
+        res.status(500).send({ error: "Invalid ID or Server Error" });
+      }
+    });
 
     app.patch("/posts/update/:id", async (req, res) => {
       const id = req.params.id;
-      const { title,description, selectedTag } = req.body;
+      const { title, description, selectedTag } = req.body;
 
       const result = await postsCollection.updateOne(
         { _id: new ObjectId(id) },
@@ -320,12 +349,40 @@ app.get('/posts/:id', async (req, res) => {
 
     });
 
-      app.delete('/posts/:id', async (req, res) => {
+    app.delete('/posts/:id', async (req, res) => {
       const id = req.params.id;
       const query = { _id: new ObjectId(id) };
       const result = await postsCollection.deleteOne(query);
       res.send(result);
     })
+
+    app.put("/posts/commentCount/:id", async (req, res) => {
+      const id = req.params.id;
+      const { commentsCount } = req.body;
+
+      if (commentsCount === undefined) {
+        return res.status(400).json({ error: "Missing commentsCount in request body" });
+      }
+
+      const query = { _id: new ObjectId(id) };
+
+      try {
+        const result = await postsCollection.updateOne(
+          query,
+          { $set: { commentsCount } }
+        );
+
+        if (result.matchedCount === 0) {
+          return res.status(404).json({ error: "Post not found" });
+        }
+
+        res.json({ success: true, message: "Comments count updated" });
+      } catch (error) {
+        console.error("Error updating comments count:", error);
+        res.status(500).json({ error: "Internal server error" });
+      }
+    });
+
 
 
 
@@ -350,41 +407,41 @@ app.get('/posts/:id', async (req, res) => {
     app.post('/users', async (req, res) => {
 
       const newUser = req.body;
-      const existingUser =await usersCollection.findOne({ email: newUser.email });
-      if(!existingUser){
-      const result =await usersCollection.insertOne(newUser)
-      res.send(result)
-    }
-    else{
-      res.send("already regitered")
-    }
+      const existingUser = await usersCollection.findOne({ email: newUser.email });
+      if (!existingUser) {
+        const result = await usersCollection.insertOne(newUser)
+        res.send(result)
+      }
+      else {
+        res.send("already regitered")
+      }
     })
-    
+
 
     app.put("/users/membership/:email", async (req, res) => {
-  const email = req.params.email;
-  const { membership } = req.body;
+      const email = req.params.email;
+      const { membership } = req.body;
 
-  if (!membership) {
-    return res.status(400).json({ error: "Missing membership value in body" });
-  }
+      if (!membership) {
+        return res.status(400).json({ error: "Missing membership value in body" });
+      }
 
-  try {
-    const result = await usersCollection.updateOne(
-      { email },
-      { $set: { membership } }
-    );
+      try {
+        const result = await usersCollection.updateOne(
+          { email },
+          { $set: { membership } }
+        );
 
-    if (result.matchedCount === 0) {
-      return res.status(404).json({ error: "User not found" });
-    }
+        if (result.matchedCount === 0) {
+          return res.status(404).json({ error: "User not found" });
+        }
 
-    res.json({ success: true, message: "Membership updated" });
-  } catch (error) {
-    console.error("Error updating membership:", error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-});
+        res.json({ success: true, message: "Membership updated" });
+      } catch (error) {
+        console.error("Error updating membership:", error);
+        res.status(500).json({ error: "Internal server error" });
+      }
+    });
 
     app.put('/users/:id', async (req, res) => {
       const id = req.params.id;
@@ -398,30 +455,30 @@ app.get('/posts/:id', async (req, res) => {
       res.send(result);
     })
 
-  app.put("/users/postCount/:email", async (req, res) => {
-  const email = req.params.email;
-  const { postCount } = req.body;
+    app.put("/users/postCount/:email", async (req, res) => {
+      const email = req.params.email;
+      const { postCount } = req.body;
 
-  if (!postCount) {
-    return res.status(400).json({ error: "Missing membership value in body" });
-  }
+      if (!postCount) {
+        return res.status(400).json({ error: "Missing membership value in body" });
+      }
 
-  try {
-    const result = await usersCollection.updateOne(
-      { email },
-      { $set: { postCount } }
-    );
+      try {
+        const result = await usersCollection.updateOne(
+          { email },
+          { $set: { postCount } }
+        );
 
-    if (result.matchedCount === 0) {
-      return res.status(404).json({ error: "User not found" });
-    }
+        if (result.matchedCount === 0) {
+          return res.status(404).json({ error: "User not found" });
+        }
 
-    res.json({ success: true, message: "Membership updated" });
-  } catch (error) {
-    console.error("Error updating membership:", error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-});
+        res.json({ success: true, message: "Membership updated" });
+      } catch (error) {
+        console.error("Error updating membership:", error);
+        res.status(500).json({ error: "Internal server error" });
+      }
+    });
 
     // app.put('/courses/:id', async (req, res) => {
     //   const id = req.params.id;
