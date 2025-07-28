@@ -71,7 +71,6 @@ async function run() {
     });
 
 
-
 app.put("/comments/reported/:id", async (req, res) => {
   const commentId = req.params.id;
   const { reported } = req.body;
@@ -96,6 +95,37 @@ app.put("/comments/reported/:id", async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 });
+app.put("/comments/warned/:id", async (req, res) => {
+  const commentId = req.params.id;
+  const { warning } = req.body;
+
+  if (warning === undefined) {
+    return res.status(400).json({ error: "Missing 'reported' value in request body" });
+  }
+
+  try {
+    const result = await commentsCollection.updateOne(
+      { _id: new ObjectId(commentId) },
+      { $set: { warning } }
+    );
+
+    if (result.matchedCount === 0) {
+      return res.status(404).json({ error: "Comment not found" });
+    }
+
+    res.json({ success: true, message: "Comment marked as reported" });
+  } catch (error) {
+    console.error("Error reporting comment:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+    app.delete('/comments/:id', async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await commentsCollection.deleteOne(query);
+      res.send(result);
+    })
 
 
 
@@ -403,6 +433,11 @@ app.put("/comments/reported/:id", async (req, res) => {
     //   const result = await courseCollection.findOne(query);
     //   res.send(result);
     // })
+
+      app.get('/users', async (req, res) => {
+      const result = await usersCollection.find().toArray();
+      res.send(result);
+    })
 
     app.post('/users', async (req, res) => {
 
