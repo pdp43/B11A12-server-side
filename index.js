@@ -177,25 +177,6 @@ async function run() {
     });
 
 
-
-
-    // 2️⃣ Get top 3 popular tags from logs
-    // app.get('/popular-tags', async (req, res) => {
-    //   const agg = [
-    //     { $group: { _id: "$tag", count: { $sum: 1 } } },
-    //     { $sort: { count: -1 } },
-    //     { $limit: 3 }
-    //   ];
-    //   const result = await searchLogsCollection.aggregate(agg).toArray();
-    //   const tags = result.map(item => item._id);
-    //   res.send(tags);
-    // });
-
-    // app.get('/tags', async (req, res) => {
-    //   const tags = await tagsCollection.find().toArray();
-    //   res.send(tags.map(t => t.name));
-    // });
-
     //posts//**************************************************************************************************************** */
 
 
