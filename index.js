@@ -177,55 +177,6 @@ async function run() {
     });
 
 
-    //posts//**************************************************************************************************************** */
-
-
-    //     app.get('/posts', async (req, res) => {
-    //   try {
-    //     const sortBy = req.query.sort || 'time'; // 'popularity' or 'time'
-    //     const page = parseInt(req.query.page) || 1;
-    //     const limit = 5;
-    //     const skip = (page - 1) * limit;
-
-    //     let pipeline = [];
-
-    //     // Optional: Add commentsCount from comments collection
-    //     pipeline.push({
-    //       $lookup: {
-    //         from: 'comments',
-    //         localField: '_id',
-    //         foreignField: 'postId',
-    //         as: 'comments'
-    //       }
-    //     });
-
-    //     pipeline.push({
-    //       $addFields: {
-    //         voteDifference: { $subtract: ["$upVote", "$downVote"] },
-    //         commentsCount: { $size: "$comments" }
-    //       }
-    //     });
-
-    //     // Sort by vote or createdAt
-    //     if (sortBy === 'popularity') {
-    //       pipeline.push({ $sort: { voteDifference: -1 } });
-    //     } else {
-    //       pipeline.push({ $sort: { createdAt: -1 } });
-    //     }
-
-    //     // Pagination
-    //     pipeline.push({ $skip: skip });
-    //     pipeline.push({ $limit: limit });
-
-    //     const posts = await db.collection("posts").aggregate(pipeline).toArray();
-    //     res.send(posts);
-
-    //   } catch (err) {
-    //     console.error(err);
-    //     res.status(500).send({ error: "Failed to fetch posts" });
-    //   }
-    // });
-
 
     // payment//*********************************************************************************************************************** */
 
