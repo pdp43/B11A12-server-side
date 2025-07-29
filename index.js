@@ -217,42 +217,6 @@ async function run() {
       res.send(result);
     })
 
-    //     const announcementsCollection = db.collection("announcements");
-
-    // // Get all announcements
-    // app.get('/announcements', async (req, res) => {
-    //   const announcements = await announcementsCollection
-    //     .find({})
-    //     .sort({ createdAt: -1 }) // newest first
-    //     .toArray();
-    //   res.send(announcements);
-    // });
-
-    // // Get announcement count
-    // app.get('/announcement-count', async (req, res) => {
-    //   const count = await announcementsCollection.countDocuments();
-    //   res.send({ count });
-    // });
-
-    // // Add a new announcement (you can add admin check logic later)
-    // app.post('/announcements', async (req, res) => {
-    //   const { title, description, author } = req.body;
-
-    //   if (!title || !description) {
-    //     return res.status(400).json({ error: "Title and description required" });
-    //   }
-
-    //   const newAnnouncement = {
-    //     title,
-    //     description,
-    //     author: author || "Admin",
-    //     createdAt: new Date(),
-    //   };
-
-    //   const result = await announcementsCollection.insertOne(newAnnouncement);
-    //   res.send(result);
-    // });
-
 
     //posts//*************************************************************************** */
 
