@@ -177,20 +177,7 @@ async function run() {
     });
 
 
-    // app.get('/search', async (req, res) => {
-    //   const tag = req.query.tag;
-    //   if (!tag) return res.status(400).json({ error: "Tag is required" });
 
-    //   // Log the search
-    //   await searchLogsCollection.insertOne({ tag, timestamp: new Date() });
-
-    //   const posts = await postsCollection
-    //     .find({ tag: { $regex: tag, $options: 'i' } })
-    //     .sort({ createdAt: -1 })
-    //     .toArray();
-
-    //   res.send(posts);
-    // });
 
     // 2️⃣ Get top 3 popular tags from logs
     // app.get('/popular-tags', async (req, res) => {
