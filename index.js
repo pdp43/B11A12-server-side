@@ -362,7 +362,7 @@ async function run() {
       res.send(result);
     })
 
-    
+
     app.get('/users', async (req, res) => {
       const result = await usersCollection.find().toArray();
       res.send(result);
@@ -444,42 +444,7 @@ async function run() {
       }
     });
 
-    // app.put('/courses/:id', async (req, res) => {
-    //   const id = req.params.id;
-    //   const filter = { _id: new ObjectId(id) };
-    //   const option = { upsert: true }
-    //   const updatedPlant = req.body;
-    //   const updatedDoc = {
-    //     $set: updatedPlant
-    //   }
-    //   const result = await courseCollection.updateOne(filter, updatedDoc, option)
-    //   res.send(result);
-    // })
-
-    // app.patch("/courses/:id", async (req, res) => {
-    //   const id = req.params.id;
-    //   const { enrollment, seat } = req.body;
-
-    //   const result = await courseCollection.updateOne(
-    //     { _id: new ObjectId(id) },
-    //     {
-    //       $set: {
-    //         enrollment,
-    //         seat,
-    //       },
-    //     }
-    //   );
-
-    //   res.send(result);
-
-    // });
-
-    // app.delete('/courses/:id', async (req, res) => {
-    //   const id = req.params.id;
-    //   const query = { _id: new ObjectId(id) };
-    //   const result = await courseCollection.deleteOne(query);
-    //   res.send(result);
-    // })
+ 
 
 
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
